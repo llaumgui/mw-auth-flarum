@@ -1,5 +1,6 @@
 <?php
 
+// phpcs:ignoreFile MediaWiki.Commenting.MissingCovers.MissingCovers
 namespace OpenIDConnectFlarum\Tests;
 
 use GuzzleHttp\Client;
@@ -11,24 +12,53 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use MediaWiki\MediaWikiServices;
 use OpenIDConnectFlarum\FlarumApiService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
-use ReflectionClass;
 
-/** @covers \OpenIDConnectFlarum\FlarumApiService */
+#[CoversClass( FlarumApiService::class )]
 class FlarumApiServiceTest extends TestCase {
 
 	public function testConstructorUsesMediaWikiConfiguration(): void {
-		$client = new Client( [
-			'handler' => HandlerStack::create( new MockHandler( [
+		$history = [];
+		$service = $this->newService( [
 				new Response( 200, [], '{"data":{"id":"42","attributes":{"username":"alice"}}}' ),
-			] ) ),
+		], $history, 'secret-token', 'https://forum.example.test/' );
+
+		$this->assertSame(
+			[ 'username' => 'alice', 'userGroups' => [] ],
+			$service->getUserInfo( 42 )
+		);
+		$this->assertSame(
+			'https://forum.example.test/api/users/42',
+			(string)$history[0]['request']->getUri()
+		);
+	}
+
+	/**
+	 * @param Response[] $responses
+	 * @param array &$history
+	 * @param string $apiKey
+	 * @param string $uri
+	 * @return FlarumApiService
+	 */
+	private function newService(
+		array $responses,
+		array &$history = [],
+		string $apiKey = 'secret-token',
+		string $uri = 'https://forum.example.test/'
+	): FlarumApiService {
+		$handler = HandlerStack::create( new MockHandler( $responses ) );
+		$handler->push( Middleware::history( $history ) );
+		$client = new Client( [
+			'handler' => $handler,
 		] );
-		$config = new class {
+		$config = new class( $apiKey, $uri ) {
+			public function __construct( private string $apiKey, private string $uri ) {
+			}
+
 			public function get( string $key ): string {
-				return $key === 'OpenIDConnectFlarumUri'
-					? 'https://forum.example.test/'
-					: 'secret-token';
+				return $key === 'OpenIDConnectFlarumUri' ? $this->uri : $this->apiKey;
 			}
 		};
 		$httpFactory = new class( $client ) {
@@ -41,42 +71,7 @@ class FlarumApiServiceTest extends TestCase {
 		};
 		MediaWikiServices::getInstance()->setDependencies( $config, new \stdClass(), $httpFactory );
 
-		$this->assertSame(
-			[ 'username' => 'alice', 'userGroups' => [] ],
-			( new FlarumApiService() )->getUserInfo( 42 )
-		);
-	}
-
-	/**
-	 * @param Response[] $responses
-	 * @param array &$history
-	 * @param bool $httpErrors
-	 * @return FlarumApiService
-	 */
-	private function newService( array $responses, array &$history = [], bool $httpErrors = true ): FlarumApiService {
-		$handler = HandlerStack::create( new MockHandler( $responses ) );
-		$handler->push( Middleware::history( $history ) );
-		$client = new Client( [
-			'handler' => $handler,
-			'http_errors' => $httpErrors,
-		] );
-
-		$reflection = new ReflectionClass( FlarumApiService::class );
-		$service = $reflection->newInstanceWithoutConstructor();
-
-		$uri = $reflection->getProperty( 'flarumApiUri' );
-		$uri->setAccessible( true );
-		$uri->setValue( $service, 'https://forum.example.test' );
-
-		$token = $reflection->getProperty( 'flarumApiToken' );
-		$token->setAccessible( true );
-		$token->setValue( $service, 'secret-token' );
-
-		$guzzle = $reflection->getProperty( 'guzzleClient' );
-		$guzzle->setAccessible( true );
-		$guzzle->setValue( $service, $client );
-
-		return $service;
+		return new FlarumApiService();
 	}
 
 	public function testGetUserInfoReturnsAttributesAndGroupIds(): void {
@@ -120,17 +115,14 @@ class FlarumApiServiceTest extends TestCase {
 
 	public function testGetUserInfoReturnsNullOnUnexpectedStatus(): void {
 		$history = [];
-		$service = $this->newService( [ new Response( 404 ) ], $history, false );
+		$service = $this->newService( [ new Response( 404 ) ], $history );
 
 		$this->assertNull( $service->getUserInfo( 99 ) );
 	}
 
 	public function testGetUserInfoReturnsNullWhenApiKeyIsMissing(): void {
-		$service = $this->newService( [] );
-		$reflection = new ReflectionClass( $service );
-		$token = $reflection->getProperty( 'flarumApiToken' );
-		$token->setAccessible( true );
-		$token->setValue( $service, '' );
+		$history = [];
+		$service = $this->newService( [], $history, '' );
 
 		$this->assertNull( $service->getUserInfo( 42 ) );
 	}

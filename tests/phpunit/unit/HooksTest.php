@@ -1,5 +1,6 @@
 <?php
 
+// phpcs:ignoreFile MediaWiki.Commenting.MissingCovers.MissingCovers
 namespace OpenIDConnectFlarum\Tests;
 
 use GuzzleHttp\Client;
@@ -8,16 +9,16 @@ use GuzzleHttp\Psr7\Response;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\User\UserIdentity;
 use OpenIDConnectFlarum\FlarumAutoCreateHooks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/** @covers \OpenIDConnectFlarum\FlarumAutoCreateHooks */
+#[CoversClass( FlarumAutoCreateHooks::class )]
 class HooksTest extends TestCase {
 
 	protected function setUp(): void {
 		$reflection = new ReflectionClass( FlarumAutoCreateHooks::class );
 		$key = $reflection->getProperty( 'denialMessageKey' );
-		$key->setAccessible( true );
 		$key->setValue( null, null );
 	}
 
@@ -36,7 +37,7 @@ class HooksTest extends TestCase {
 
 	public function testAuthorizationReturnsNullWhenUserAlreadyExists(): void {
 		$this->configureServices( 100, 'https://forum.example.test', '42', 'https://forum.example.test' );
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 42 );
 		$authorized = true;
 
@@ -48,7 +49,7 @@ class HooksTest extends TestCase {
 
 	public function testAuthorizationReturnsNullWhenMinimumIsDisabled(): void {
 		$this->configureServices( 0, 'https://forum.example.test', '42', 'https://forum.example.test' );
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = true;
 
@@ -59,7 +60,7 @@ class HooksTest extends TestCase {
 
 	public function testAuthorizationDeniesInvalidFlarumSubject(): void {
 		$this->configureServices( 100, 'https://forum.example.test', 'invalid', 'https://forum.example.test' );
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = true;
 
@@ -71,7 +72,7 @@ class HooksTest extends TestCase {
 
 	public function testAuthorizationSkipsWhenAuthenticationIsAlreadyDenied(): void {
 		$this->configureServices( 100, 'https://forum.example.test', '42', 'https://forum.example.test' );
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = false;
 
@@ -82,7 +83,7 @@ class HooksTest extends TestCase {
 	}
 
 	public function testAuthorizationSkipsWhenIssuerIsMissingOrDoesNotMatch(): void {
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 
 		foreach ( [ null, 'https://other.example.test' ] as $issuer ) {
@@ -104,7 +105,7 @@ class HooksTest extends TestCase {
 			'https://forum.example.test',
 			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"commentCount":99}}}' ) ]
 		);
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = true;
 
@@ -122,7 +123,7 @@ class HooksTest extends TestCase {
 			'https://forum.example.test',
 			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"username":"alice"}}}' ) ]
 		);
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = true;
 
@@ -140,7 +141,7 @@ class HooksTest extends TestCase {
 			'https://forum.example.test',
 			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"commentCount":100}}}' ) ]
 		);
-		$user = $this->createMock( UserIdentity::class );
+		$user = $this->createStub( UserIdentity::class );
 		$user->method( 'getId' )->willReturn( 0 );
 		$authorized = true;
 
