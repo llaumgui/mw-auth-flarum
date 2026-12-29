@@ -8,16 +8,16 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\User\UserIdentity;
-use OpenIDConnectFlarum\FlarumAutoCreateHooks;
+use OpenIDConnectFlarum\Hooks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-#[CoversClass( FlarumAutoCreateHooks::class )]
+#[CoversClass( Hooks::class )]
 class HooksTest extends TestCase {
 
 	protected function setUp(): void {
-		$reflection = new ReflectionClass( FlarumAutoCreateHooks::class );
+		$reflection = new ReflectionClass( Hooks::class );
 		$key = $reflection->getProperty( 'denialMessageKey' );
 		$key->setValue( null, null );
 	}
@@ -25,7 +25,7 @@ class HooksTest extends TestCase {
 	public function testMessageCacheOverrideUsesDenialMessageWhenSet(): void {
 		$keys = [];
 
-		FlarumAutoCreateHooks::onMessageCacheFetchOverrides( $keys );
+		Hooks::onMessageCacheFetchOverrides( $keys );
 
 		$this->assertArrayHasKey( 'pluggableauth-not-authorized', $keys );
 		$this->assertIsCallable( $keys['pluggableauth-not-authorized'] );
@@ -42,7 +42,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertNull(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertTrue( $authorized );
 	}
@@ -54,7 +54,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertNull(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 	}
 
@@ -65,7 +65,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertFalse(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertFalse( $authorized );
 	}
@@ -77,7 +77,7 @@ class HooksTest extends TestCase {
 		$authorized = false;
 
 		$this->assertNull(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertFalse( $authorized );
 	}
@@ -91,7 +91,7 @@ class HooksTest extends TestCase {
 			$authorized = true;
 
 			$this->assertNull(
-				FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+				Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 			);
 			$this->assertTrue( $authorized );
 		}
@@ -110,7 +110,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertFalse(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertFalse( $authorized );
 	}
@@ -128,7 +128,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertFalse(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertFalse( $authorized );
 	}
@@ -146,7 +146,7 @@ class HooksTest extends TestCase {
 		$authorized = true;
 
 		$this->assertNull(
-			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			Hooks::onPluggableAuthUserAuthorization( $user, $authorized )
 		);
 		$this->assertTrue( $authorized );
 	}

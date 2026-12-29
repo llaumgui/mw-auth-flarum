@@ -15,7 +15,7 @@
   <source>
     <include>
       <file>src/FlarumApiService.php</file>
-      <file>src/FlarumAutoCreateHooks.php</file>
+      <file>src/Hooks.php</file>
     </include>
   </source>
 </phpunit>

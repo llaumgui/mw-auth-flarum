@@ -13,3 +13,4 @@ composer.phar
 
 /coverage/
 /coverage.xml
+/.phpunit.cache

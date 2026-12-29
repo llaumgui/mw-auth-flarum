@@ -21,8 +21,11 @@
 		"src/ServiceWiring.php"
 	],
 	"Hooks": {
-		"PluggableAuthUserAuthorization": "OpenIDConnectFlarum\\FlarumAutoCreateHooks::onPluggableAuthUserAuthorization",
-		"MessageCacheFetchOverrides": "OpenIDConnectFlarum\\FlarumAutoCreateHooks::onMessageCacheFetchOverrides"
+		"AuthChangeFormFields": "OpenIDConnectFlarum\\Hooks::onAuthChangeFormFields",
+		"GetPreferences": "OpenIDConnectFlarum\\Hooks::getPreferences",
+		"MessageCacheFetchOverrides": "OpenIDConnectFlarum\\Hooks::onMessageCacheFetchOverrides",
+		"PluggableAuthUserAuthorization": "OpenIDConnectFlarum\\Hooks::onPluggableAuthUserAuthorization",
+		"SpecialPage_initList": "OpenIDConnectFlarum\\Hooks::specialPageInitList"
 	},
 	"MessagesDirs": {
 		"OpenIDConnectFlarum": [

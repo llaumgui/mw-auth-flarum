@@ -15,10 +15,10 @@ use MediaWiki\MediaWikiServices;
 use MediaWiki\User\UserIdentity;
 
 /**
- * Class FlarumAutoCreateHooks
+ * Class Hooks
  * @package OpenIDConnectFlarum
  */
-final class FlarumAutoCreateHooks {
+final class Hooks {
 
 	/** @var string|null */
 	private static ?string $denialMessageKey = null;
@@ -102,5 +102,43 @@ final class FlarumAutoCreateHooks {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Remove change password for preferences.
+	 *
+	 * @param User $user
+	 * @param array &$preferences
+	 * @return bool
+	 */
+	public static function getPreferences( $user, &$preferences ) {
+		unset( $preferences['password'] );
+		return true;
+	}
+
+	/**
+	 * Hook for SpecialPage_initList, remove some SpecialPage.
+	 *
+	 * @param array &$list
+	 */
+	public static function specialPageInitList( &$list ) {
+		unset( $list['ChangeCredentials'] );
+		unset( $list['PasswordReset'] );
+	}
+
+	/**
+	 * Hook for onAuthChangeFormFields. Remove some fields.
+	 * @param array $requests
+	 * @param array $fieldInfo
+	 * @param array &$formDescriptor
+	 * @param array $action
+	 */
+	public static function onAuthChangeFormFields( $requests, $fieldInfo, &$formDescriptor, $action ) {
+		unset( $formDescriptor['linkcontainer'] );
+		unset( $formDescriptor['passwordReset'] );
+		unset( $formDescriptor['username'] );
+		unset( $formDescriptor['password'] );
+		unset( $formDescriptor['rememberMe'] );
+		unset( $formDescriptor['createOrLogin'] );
 	}
 }
