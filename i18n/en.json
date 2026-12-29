@@ -1,9 +1,8 @@
 {
 	"@metadata": {
-		"authors": [
-			"llaumgui"
-		]
+		"authors": ["llaumgui"]
 	},
+	"openidconnectflarum-specialversion-name": "OpenIDConnectFlarum",
 	"openidconnectflarum-desc": "Adds Flarum post-count rules for OpenID Connect integration.",
 	"openidconnectflarum-forum-unavailable": "We could not verify your post count on the forum. Please try again in a few moments.",
 	"openidconnectflarum-not-enough-posts": "Your forum account does not have enough posts yet to create a wiki account."

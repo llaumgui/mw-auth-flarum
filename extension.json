@@ -1,53 +1,48 @@
  {
-	"name": "OpenIDConnectFlarum",
-	"version": "1.1.1",
-	"author": [
-		"Guillaume Kulakowski"
-	],
-	"url": "https://github.com/llaumgui/mw-auth-flarum",
-	"descriptionmsg": "openidconnectflarum-desc",
-	"type": "other",
-	"requires": {
-		"MediaWiki": ">= 1.43.0"
-	},
-	"license-name": "GPL-2.0-or-later",
-	"ConfigRegistry": {
-		"OpenIDConnectFlarum": "GlobalVarConfig::newInstance"
- 	},
-	"AutoloadNamespaces": {
-		"OpenIDConnectFlarum\\": "src/"
-	},
-	"ServiceWiringFiles": [
-		"src/ServiceWiring.php"
-	],
-	"Hooks": {
-		"AuthChangeFormFields": "OpenIDConnectFlarum\\Hooks::onAuthChangeFormFields",
-		"GetPreferences": "OpenIDConnectFlarum\\Hooks::getPreferences",
-		"MessageCacheFetchOverrides": "OpenIDConnectFlarum\\Hooks::onMessageCacheFetchOverrides",
-		"PluggableAuthUserAuthorization": "OpenIDConnectFlarum\\Hooks::onPluggableAuthUserAuthorization",
-		"SpecialPage_initList": "OpenIDConnectFlarum\\Hooks::specialPageInitList"
-	},
-	"MessagesDirs": {
-		"OpenIDConnectFlarum": [
-			"i18n"
-		]
-	},
-	"config": {
-		"OpenIDConnectFlarumUri": {
-			"description": "URI of your Flarum instance.",
-			"public": true,
-			"value": "http://localhost"
+		"name": "OpenIDConnectFlarum",
+		"version": "2.0.0",
+		"author": ["Guillaume Kulakowski"],
+		"url": "https://github.com/llaumgui/mw-auth-flarum",
+		"namemsg": "openidconnectflarum-specialversion-name",
+		"descriptionmsg": "openidconnectflarum-desc",
+		"type": "other",
+		"requires": {
+			"MediaWiki": ">= 1.43.0"
 		},
-		"wgOpenIDConnectFlarumApiKey": {
-			"description": "API key for your Flarum instance.",
-			"public": true,
-			"value": ""
+		"license-name": "GPL-2.0-or-later",
+		"ConfigRegistry": {
+			"OpenIDConnectFlarum": "GlobalVarConfig::newInstance"
 		},
-		"OpenIDConnectFlarumAutoCreateMinPost": {
-			"description": "Need a minimum number of posts to allow auto creation of MediaWiki account.",
-			"public": true,
-			"value": 100
-		}
-	},
-	"manifest_version": 2
-}
+		"AutoloadNamespaces": {
+			"OpenIDConnectFlarum\\": "src/"
+		},
+		"ServiceWiringFiles": ["src/ServiceWiring.php"],
+		"Hooks": {
+			"AuthChangeFormFields": "OpenIDConnectFlarum\\Hooks::onAuthChangeFormFields",
+			"GetPreferences": "OpenIDConnectFlarum\\Hooks::getPreferences",
+			"MessageCacheFetchOverrides": "OpenIDConnectFlarum\\Hooks::onMessageCacheFetchOverrides",
+			"PluggableAuthUserAuthorization": "OpenIDConnectFlarum\\Hooks::onPluggableAuthUserAuthorization",
+			"SpecialPage_initList": "OpenIDConnectFlarum\\Hooks::specialPageInitList"
+		},
+		"MessagesDirs": {
+			"OpenIDConnectFlarum": ["i18n"]
+		},
+		"config": {
+			"OpenIDConnectFlarumUri": {
+				"description": "URI of your Flarum instance.",
+				"public": true,
+				"value": "http://localhost"
+			},
+			"wgOpenIDConnectFlarumApiKey": {
+				"description": "API key for your Flarum instance.",
+				"public": true,
+				"value": ""
+			},
+			"OpenIDConnectFlarumAutoCreateMinPost": {
+				"description": "Need a minimum number of posts to allow auto creation of MediaWiki account.",
+				"public": true,
+				"value": 100
+			}
+		},
+		"manifest_version": 2
+ }

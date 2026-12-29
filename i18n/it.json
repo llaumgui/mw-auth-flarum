@@ -1,9 +1,8 @@
 {
 	"@metadata": {
-		"authors": [
-			"llaumgui"
-		]
+		"authors": ["llaumgui"]
 	},
+	"openidconnectflarum-specialversion-name": "OpenIDConnectFlarum",
 	"openidconnectflarum-desc": "Aggiunge regole sul numero di messaggi Flarum per l'integrazione con OpenID Connect.",
 	"openidconnectflarum-forum-unavailable": "Non siamo riusciti a verificare il numero dei suoi messaggi sul forum. Riprovi tra qualche istante.",
 	"openidconnectflarum-not-enough-posts": "Il suo account sul forum non ha ancora abbastanza messaggi per creare un account sulla wiki."
