@@ -7,7 +7,7 @@
 	<coverage processUncoveredFiles="true">
 		<include>
 			<file>src/FlarumApiService.php</file>
-			<file>src/Hooks.php</file>
+			<file>src/FlarumAutoCreateHooks.php</file>
 		</include>
 		<report>
 			<clover outputFile="coverage.xml"/>
@@ -16,7 +16,7 @@
 		</report>
 	</coverage>
 	<testsuites>
-		<testsuite name="AuthFlarum unit tests">
+		<testsuite name="OpenIDConnectFlarum unit tests">
 			<directory>tests/phpunit/unit</directory>
 		</testsuite>
 	</testsuites>

@@ -1,54 +1,196 @@
 <?php
 
-namespace AuthFlarum\Tests;
+namespace OpenIDConnectFlarum\Tests;
 
-use AuthFlarum\Hooks;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+use MediaWiki\MediaWikiServices;
+use MediaWiki\User\UserIdentity;
+use OpenIDConnectFlarum\FlarumAutoCreateHooks;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
-/** @covers \AuthFlarum\Hooks */
+/** @covers \OpenIDConnectFlarum\FlarumAutoCreateHooks */
 class HooksTest extends TestCase {
 
-	public function testGetPreferencesRemovesPasswordPreference(): void {
-		$preferences = [
-			'language' => [ 'type' => 'select' ],
-			'password' => [ 'type' => 'password' ],
-		];
-
-		$this->assertTrue( Hooks::getPreferences( null, $preferences ) );
-		$this->assertSame( [ 'language' => [ 'type' => 'select' ] ], $preferences );
+	protected function setUp(): void {
+		$reflection = new ReflectionClass( FlarumAutoCreateHooks::class );
+		$key = $reflection->getProperty( 'denialMessageKey' );
+		$key->setAccessible( true );
+		$key->setValue( null, null );
 	}
 
-	public function testSpecialPageInitListRemovesCredentialPages(): void {
-		$specialPages = [
-			'ChangeCredentials' => 'change-credentials-handler',
-			'PasswordReset' => 'password-reset-handler',
-			'UserLogin' => 'login-handler',
-		];
+	public function testMessageCacheOverrideUsesDenialMessageWhenSet(): void {
+		$keys = [];
 
-		Hooks::specialPageInitList( $specialPages );
+		FlarumAutoCreateHooks::onMessageCacheFetchOverrides( $keys );
 
-		$this->assertSame( [ 'UserLogin' => 'login-handler' ], $specialPages );
-	}
-
-	public function testOnAuthChangeFormFieldsReplacesCredentialLinksWithNotice(): void {
-		$formDescriptor = [
-			'linkcontainer' => [ 'type' => 'info' ],
-			'passwordReset' => [ 'type' => 'submit' ],
-			'username' => [ 'type' => 'string' ],
-		];
-
-		Hooks::onAuthChangeFormFields( [], [], $formDescriptor, 'login' );
-
-		$this->assertArrayNotHasKey( 'linkcontainer', $formDescriptor );
-		$this->assertArrayNotHasKey( 'passwordReset', $formDescriptor );
-		$this->assertSame( [ 'type' => 'string' ], $formDescriptor['username'] );
-		$this->assertSame( 'info', $formDescriptor['authFlarum']['type'] );
-		$this->assertTrue( $formDescriptor['authFlarum']['raw'] );
+		$this->assertArrayHasKey( 'pluggableauth-not-authorized', $keys );
+		$this->assertIsCallable( $keys['pluggableauth-not-authorized'] );
 		$this->assertSame(
-			'warningbox mw-form-related-auth-flarum',
-			$formDescriptor['authFlarum']['cssclass']
+			'pluggableauth-not-authorized',
+			$keys['pluggableauth-not-authorized']( 'pluggableauth-not-authorized' )
 		);
-		$this->assertInstanceOf( \Message::class, $formDescriptor['authFlarum']['default'] );
-		$this->assertSame( 230, $formDescriptor['authFlarum']['weight'] );
+	}
+
+	public function testAuthorizationReturnsNullWhenUserAlreadyExists(): void {
+		$this->configureServices( 100, 'https://forum.example.test', '42', 'https://forum.example.test' );
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 42 );
+		$authorized = true;
+
+		$this->assertNull(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertTrue( $authorized );
+	}
+
+	public function testAuthorizationReturnsNullWhenMinimumIsDisabled(): void {
+		$this->configureServices( 0, 'https://forum.example.test', '42', 'https://forum.example.test' );
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = true;
+
+		$this->assertNull(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+	}
+
+	public function testAuthorizationDeniesInvalidFlarumSubject(): void {
+		$this->configureServices( 100, 'https://forum.example.test', 'invalid', 'https://forum.example.test' );
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = true;
+
+		$this->assertFalse(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertFalse( $authorized );
+	}
+
+	public function testAuthorizationSkipsWhenAuthenticationIsAlreadyDenied(): void {
+		$this->configureServices( 100, 'https://forum.example.test', '42', 'https://forum.example.test' );
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = false;
+
+		$this->assertNull(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertFalse( $authorized );
+	}
+
+	public function testAuthorizationSkipsWhenIssuerIsMissingOrDoesNotMatch(): void {
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+
+		foreach ( [ null, 'https://other.example.test' ] as $issuer ) {
+			$this->configureServices( 100, 'https://forum.example.test', '42', $issuer );
+			$authorized = true;
+
+			$this->assertNull(
+				FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+			);
+			$this->assertTrue( $authorized );
+		}
+	}
+
+	public function testAuthorizationDeniesWhenPostCountIsBelowMinimum(): void {
+		$this->configureServices(
+			100,
+			'https://forum.example.test',
+			'42',
+			'https://forum.example.test',
+			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"commentCount":99}}}' ) ]
+		);
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = true;
+
+		$this->assertFalse(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertFalse( $authorized );
+	}
+
+	public function testAuthorizationDeniesWhenPostCountIsUnavailable(): void {
+		$this->configureServices(
+			100,
+			'https://forum.example.test',
+			'42',
+			'https://forum.example.test',
+			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"username":"alice"}}}' ) ]
+		);
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = true;
+
+		$this->assertFalse(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertFalse( $authorized );
+	}
+
+	public function testAuthorizationAllowsWhenPostCountMeetsMinimum(): void {
+		$this->configureServices(
+			100,
+			'https://forum.example.test',
+			'42',
+			'https://forum.example.test',
+			[ new Response( 200, [], '{"data":{"id":"42","attributes":{"commentCount":100}}}' ) ]
+		);
+		$user = $this->createMock( UserIdentity::class );
+		$user->method( 'getId' )->willReturn( 0 );
+		$authorized = true;
+
+		$this->assertNull(
+			FlarumAutoCreateHooks::onPluggableAuthUserAuthorization( $user, $authorized )
+		);
+		$this->assertTrue( $authorized );
+	}
+
+	private function configureServices(
+		int $minPosts,
+		string $uri,
+		?string $subject,
+		?string $issuer,
+		array $responses = []
+	): void {
+		$config = new class( $minPosts, $uri ) {
+			public function __construct( private int $minPosts, private string $uri ) {
+			}
+
+			public function get( string $key ) {
+				return match ( $key ) {
+					'OpenIDConnectFlarumAutoCreateMinPost' => $this->minPosts,
+					'OpenIDConnectFlarumUri' => $this->uri,
+					'OpenIDConnectFlarumApiKey' => 'secret-token',
+					default => null,
+				};
+			}
+		};
+		$authManager = new class( $subject, $issuer ) {
+			public function __construct( private ?string $subject, private ?string $issuer ) {
+			}
+
+			public function getAuthenticationSessionData( string $key ) {
+				return $key === 'OpenIDConnectSubject' ? $this->subject : $this->issuer;
+			}
+		};
+		$httpFactory = new class( $responses ) {
+			public function __construct( private array $responses ) {
+			}
+
+			public function createGuzzleClient(): Client {
+				return new Client( [
+					'handler' => new MockHandler( $this->responses ),
+					'http_errors' => false,
+				] );
+			}
+		};
+
+		$services = MediaWikiServices::getInstance();
+		$services->setDependencies( $config, $authManager, $httpFactory );
 	}
 }

@@ -1,21 +1,25 @@
 <?php
 
 /*
- * This file is part of the AuthFlarum package.
+ * This file is part of the OpenIDConnectFlarum package.
  *
- * Copyright (C) 2021 Guillaume Kulakowski <guillaume@kulakowski.fr>
+ * Copyright (C) 2021-2027 Guillaume Kulakowski <guillaume@kulakowski.fr>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
-namespace AuthFlarum;
+namespace OpenIDConnectFlarum;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
+use JsonException;
+use MediaWiki\Logger\LoggerFactory;
+use MediaWiki\MediaWikiServices;
 
 /**
- * FlarumUser class.
+ * Class FlarumApiService
+ * @package OpenIDConnectFlarum
  */
 class FlarumApiService {
 
@@ -25,89 +29,86 @@ class FlarumApiService {
 	 */
 	private string $flarumApiUri;
 	/**
+	 * Flarum API token.
+	 * @var string
+	 */
+	private string $flarumApiToken;
+	/**
 	 * The HttpRequestFactory component.
 	 * @var GuzzleClient
 	 */
 	private GuzzleClient $guzzleClient;
-	/**
-	 * Flarum user Uid
-	 * @var int
-	 */
-	private int $id = 0;
-	/**
-	 * Flarum API token
-	 * @var string
-	 */
-	private string $token = '';
 
 	/**
 	 * FlarumApiService constructor.
 	 */
-	public function __construct( string $flarumApiUri, GuzzleClient $guzzleClient ) {
-		$this->flarumApiUri = rtrim( $flarumApiUri, '/' );
-		$this->guzzleClient = $guzzleClient;
+	public function __construct() {
+		$services = MediaWikiServices::getInstance();
+		$config = $services->getMainConfig();
+
+		$this->flarumApiUri = rtrim( $config->get( 'OpenIDConnectFlarumUri' ), '/' );
+		$this->flarumApiToken = (string)$config->get( 'OpenIDConnectFlarumApiKey' );
+		$this->guzzleClient = $services->getHttpRequestFactory()->createGuzzleClient();
 	}
 
 	/**
-	 * Connect to Flarum API.
+	 * Get user info from Flarum API.
 	 *
-	 * @param string $username Flarum username
-	 * @param string $password Flarum password
-	 * @param string|null $twoFactorToken Flarum two-factor token
-	 * @return int Flarum user Uid
+	 * @param int $uid
+	 * @return array|null
 	 */
-	public function connect( string $username, string $password, $twoFactorToken = null ): int {
-		$form_params = [
-			'identification' => $username,
-			'password' => $password
-		];
-		if ( $twoFactorToken !== null ) {
-			$form_params['twoFactorToken'] = $twoFactorToken;
+	public function getUserInfo( int $uid ): ?array {
+		$logger = LoggerFactory::getInstance( 'OpenIDConnectFlarum' );
+
+		if ( $this->flarumApiToken === '' ) {
+			$logger->error( 'Missing Flarum API key.' );
+			return null;
 		}
 
 		try {
-			$response = $this->guzzleClient->request( 'POST', $this->flarumApiUri . '/api/token', [
-				'form_params' => $form_params
-			] );
-		} catch ( GuzzleException $e ) {
-			// Pass Guzzle exception to use AuthenticationResponse::newAbstain();
-			return 0;
-		}
-
-		if ( $response->getStatusCode() !== 200 ) {
-			return 0;
-		}
-		$json = json_decode( (string)$response->getBody(), true );
-		$this->id = $json['userId'];
-		$this->token = $json['token'];
-
-		return $this->id;
-	}
-
-	/**
-	 * Get all flarum user information
-	 * @param int $uid Flarum user uid
-	 * @return array|false Array Flarum user informations
-	 */
-	public function getUserInfo( int $uid ): ?array {
-		$response = $this->guzzleClient->request( 'GET', $this->flarumApiUri . '/api/users/' . $uid, [
-				'headers' => [
-					'Authorization' => 'Token ' . $this->token
+			$response = $this->guzzleClient->request(
+				'GET',
+				$this->flarumApiUri . '/api/users/' . $uid,
+				[
+					'headers' => [
+						'Accept' => 'application/vnd.api+json',
+						'Authorization' => 'Token ' . $this->flarumApiToken . '; userId=' . $uid,
+					],
+					'connect_timeout' => 1,
+					'timeout' => 3,
+					'allow_redirects' => false,
+					'http_errors' => false,
 				]
-		] );
-		if ( $response->getStatusCode() === 200	) {
-			$json = json_decode( (string)$response->getBody(), true );
+			);
 
-			$userGroups = [];
-			foreach ( $json['data']['relationships']['groups']['data'] as $group ) {
-				if ( $group['type'] == 'groups' ) {
-					$userGroups[] = $group['id'];
-				}
+			if ( $response->getStatusCode() !== 200 ) {
+				$logger->error( 'Flarum API request failed with HTTP {status}.', [
+					'status' => $response->getStatusCode(),
+				] );
+				return null;
 			}
-			$userGroups = [ 'userGroups' => $userGroups ];
 
-			return array_merge( $json['data']['attributes'], $userGroups );
+			$json = json_decode( (string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR );
+		} catch ( GuzzleException | JsonException $e ) {
+			$logger->error( 'OpenIDConnectFlarum', 'Flarum API request failed: ' . get_class( $e ) );
+			return null;
 		}
-		return null;
+
+		$data = $json['data'] ?? [];
+		$attributes = $data['attributes'] ?? null;
+
+		if ( !is_array( $attributes ) || (string)( $data['id'] ?? '' ) !== (string)$uid ) {
+			$logger->error( 'OpenIDConnectFlarum', 'Flarum API data mismatch: ' . $data['id'] . ' !== ' . $uid );
+			return null;
+		}
+
+		$attributes['userGroups'] = [];
+		foreach ( $data['relationships']['groups']['data'] ?? [] as $group ) {
+			if ( ( $group['type'] ?? null ) === 'groups' && isset( $group['id'] ) ) {
+				$attributes['userGroups'][] = $group['id'];
+			}
+		}
+
+		return $attributes;
 	}
 }

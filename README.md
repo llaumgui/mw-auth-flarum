@@ -1,4 +1,4 @@
-# AuthFlarum
+# OpenIDConnectFlarum
 
 [![Author][ico-bluesky]][link-bluesky]
 [![Software License][ico-license]](LICENSE)
@@ -11,16 +11,18 @@
 [![Reliability Rating][ico-sonarcloud-reliability]][link-sonarcloud-reliability]
 [![Security Rating][ico-sonarcloud-security]][link-sonarcloud-security]
 
-Authenticates MediaWiki users against a [Flarum](https://flarum.org/) account. It supports Flarum 1 and Flarum 2, optional account creation, a minimum post count for new accounts, and optional Flarum 2FA tokens.
+Older versions of this extension allowed MediaWiki users to authenticate against [Flarum](https://flarum.org/). From v2.0, it uses [OAuth Provider](https://docs.flarum.org/extensions/oauth-provider/) to connect and checks the number of posts to allow or deny the login.
 
 ## Requirements
 
-- MediaWiki 1.43 or newer
-- PHP 8.4 or newer
-- A reachable Flarum instance
-- Flarum API access
+- MediaWiki 1.47 or newer,
+- PHP 8.4 or newer,
+- A reachable Flarum 2.1 or newer instance,
+- [OAuth Provider](https://docs.flarum.org/extensions/oauth-provider/) working on Flarum,
+- [Flarum API access](https://docs.flarum.org/rest-api/),
+- [OpenID Connect](https://www.mediawiki.org/wiki/Extension:OpenID_Connect) working on MediaWiki,
 
-Authentication data is provided by Flarum. Password changes and property changes must be performed in Flarum rather than MediaWiki.
+Authentication data is provided by Flarum's OAuth provider.
 
 ## Installation
 
@@ -30,71 +32,68 @@ Clone the extension into MediaWiki's `extensions` directory:
 
 ```bash
 cd extensions
-git clone https://github.com/llaumgui/mw-auth-flarum.git AuthFlarum
+git clone https://github.com/llaumgui/mw-auth-flarum.git OpenIDConnectFlarum
 ```
 
 Then load the extension from `LocalSettings.php`:
 
 ```php
-wfLoadExtension( 'AuthFlarum' );
+wfLoadExtension( 'OpenIDConnectFlarum' );
 ```
 
 ## Configuration
 
-### `$wgAuthFlarumUri`
+First, configure [OAuth Provider](https://docs.flarum.org/extensions/oauth-provider/) and [OpenID Connect](https://www.mediawiki.org/wiki/Extension:OpenID_Connect).
+
+### `$wgOpenIDConnectFlarumUri`
 
 The base URI of the Flarum instance.
 
 ```php
-$wgAuthFlarumUri = 'https://forum.example.org';
+$wgOpenIDConnectFlarumUri = 'https://forum.example.org';
 ```
 
-### `$wgAuthFlarumAutoCreate`
+### `$wgOpenIDConnectFlarumApiKey`
 
-Controls whether a successful Flarum login automatically creates the corresponding MediaWiki account. The default is `true`.
-
-To allow account creation while preventing users from creating MediaWiki accounts through the normal registration flow:
+The Flarum API key used by the extension.
 
 ```php
-$wgGroupPermissions['*']['autocreateaccount'] = true;
-$wgGroupPermissions['*']['createaccount'] = false;
-$wgGroupPermissions['sysop']['createaccount'] = false;
-$wgAuthFlarumAutoCreate = true;
+$wgOpenIDConnectFlarumApiKey = 'api_6AuEvknczMSTdjSmctxmR6bnOM20XnoG';
 ```
 
-### `$wgAuthFlarumAutoCreateMinPost`
+### `$wgOpenIDConnectFlarumAutoCreateMinPost`
 
 Sets the minimum number of Flarum comments required before MediaWiki can create an account. The default is `100`.
 
 ```php
-$wgAuthFlarumAutoCreateMinPost = 100;
+$wgOpenIDConnectFlarumAutoCreateMinPost = 100;
 ```
 
 Set this to `0` to allow account creation without a minimum comment count.
 
-### `$wgAuthFlarumEnable2FA`
-
-Adds an optional two-factor authentication field to the login form.
-
-```php
-$wgAuthFlarumEnable2FA = true;
-```
-
-Enable this setting only when 2FA is configured on the Flarum instance. When enabled, users with 2FA configured must enter their Flarum 2FA token during login.
-
 ## Example configuration
 
 ```php
-wfLoadExtension( 'AuthFlarum' );
-
-$wgAuthFlarumUri = 'https://forum.example.org';
-$wgAuthFlarumAutoCreate = true;
-$wgAuthFlarumAutoCreateMinPost = 50;
-$wgAuthFlarumEnable2FA = true;
-
-$wgGroupPermissions['*']['autocreateaccount'] = true;
+wfLoadExtension( 'PluggableAuth' );
+wfLoadExtension( 'OpenIDConnect' );
 $wgGroupPermissions['*']['createaccount'] = false;
-$wgGroupPermissions['sysop']['createaccount'] = false;
+$wgOpenIDConnect_MigrateUsersByUserName = true;
+$wgPluggableAuth_Config[] = [
+	'plugin' => 'OpenIDConnect',
+	'data' => [
+		'providerURL' => 'https://forum.example.org',
+		'clientID' => 'MySecretClientID',
+		'clientSecret' => 'MySecretClientSecret',
+		'scope' => 'openid profile email',
+		'preferred_username' => 'preferred_username',
+		'issuerValidator' =>  true,
+	],
+];
+
+wfLoadExtension( 'OpenIDConnectFlarum' );
+$wgOpenIDConnectFlarumUri = 'https://forum.example.org';
+$wgOpenIDConnectFlarumAutoCreateMinPost = 50;
+$wgOpenIDConnectFlarumApiKey = 'MySecretApiKey';
 ```
 
 ## Development
@@ -113,11 +112,11 @@ report in `coverage/index.html`.
 
 ## License
 
-AuthFlarum is licensed under the [GNU General Public License v2.0 or later](LICENSE).
+OpenIDConnectFlarum is licensed under the [GNU General Public License v2.0 or later](LICENSE).
 
 [ico-bluesky]: https://img.shields.io/static/v1?label=Author&message=llaumgui&color=208bfe&logo=bluesky&style=flat-square
 [link-bluesky]: https://bsky.app/profile/llaumgui.kulakowski.fr
-[ico-mediawiki]: https://img.shields.io/static/v1?label=mediawiki&message=%E2%89%A51.43.0&color=cd1f44&logo=wikipedia&style=flat-square
+[ico-mediawiki]: https://img.shields.io/static/v1?label=mediawiki&message=%E2%89%A51.47.0&color=cd1f44&logo=wikipedia&style=flat-square
 [link-mediawiki]: https://www.mediawiki.org/
 [ico-ghactions]: https://img.shields.io/github/actions/workflow/status/llaumgui/mw-auth-flarum/devops.yml?branch=main&style=flat-square&logo=github&label=Tests
 [link-ghactions]: https://github.com/llaumgui/mw-auth-flarum/actions

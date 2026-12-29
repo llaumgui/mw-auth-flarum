@@ -1,63 +1,49 @@
  {
-	"name": "AuthFlarum",
+	"name": "OpenIDConnectFlarum",
 	"version": "1.1.1",
 	"author": [
 		"Guillaume Kulakowski"
 	],
 	"url": "https://github.com/llaumgui/mw-auth-flarum",
-	"descriptionmsg": "authflarum-desc",
+	"descriptionmsg": "openidconnectflarum-desc",
 	"type": "other",
 	"requires": {
 		"MediaWiki": ">= 1.43.0"
 	},
 	"license-name": "GPL-2.0-or-later",
 	"ConfigRegistry": {
-		"AuthFlarum": "GlobalVarConfig::newInstance"
+		"OpenIDConnectFlarum": "GlobalVarConfig::newInstance"
  	},
 	"AutoloadNamespaces": {
-		"AuthFlarum\\": "src/"
-	},
-	"AuthManagerAutoConfig": {
-		"primaryauth": {
-			"AuthFlarumAuthenticationProvider": {
-				"class": "AuthFlarum\\FlarumAuthenticationProvider",
-				"args": []
-			}
-		}
+		"OpenIDConnectFlarum\\": "src/"
 	},
 	"ServiceWiringFiles": [
 		"src/ServiceWiring.php"
 	],
 	"Hooks": {
-		"GetPreferences": "AuthFlarum\\Hooks::getPreferences",
-		"SpecialPage_initList": "AuthFlarum\\Hooks::specialPageInitList",
-		"AuthChangeFormFields": "AuthFlarum\\Hooks::onAuthChangeFormFields"
+		"PluggableAuthUserAuthorization": "OpenIDConnectFlarum\\FlarumAutoCreateHooks::onPluggableAuthUserAuthorization",
+		"MessageCacheFetchOverrides": "OpenIDConnectFlarum\\FlarumAutoCreateHooks::onMessageCacheFetchOverrides"
 	},
 	"MessagesDirs": {
-		"AuthFlarum": [
+		"OpenIDConnectFlarum": [
 			"i18n"
 		]
 	},
 	"config": {
-		"AuthFlarumUri": {
+		"OpenIDConnectFlarumUri": {
 			"description": "URI of your Flarum instance.",
 			"public": true,
 			"value": "http://localhost"
 		},
-		"AuthFlarumAutoCreate": {
-			"description": "Allows auto creation of MediaWiki account from Flarum ?",
+		"wgOpenIDConnectFlarumApiKey": {
+			"description": "API key for your Flarum instance.",
 			"public": true,
-			"value": true
+			"value": ""
 		},
-		"AuthFlarumAutoCreateMinPost": {
+		"OpenIDConnectFlarumAutoCreateMinPost": {
 			"description": "Need a minimum number of posts to allow auto creation of MediaWiki account.",
 			"public": true,
 			"value": 100
-		},
-		"AuthFlarumEnable2FA": {
-			"description": "Enable two-factor authentication support for Flarum instance with 2FA.",
-			"public": true,
-			"value": false
 		}
 	},
 	"manifest_version": 2

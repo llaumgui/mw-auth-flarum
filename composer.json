@@ -32,12 +32,12 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"AuthFlarum\\": "src/"
+			"OpenIDConnectFlarum\\": "src/"
 		}
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"AuthFlarum\\Tests\\": "tests/phpunit/unit/"
+			"OpenIDConnectFlarum\\Tests\\": "tests/phpunit/unit/"
 		}
 	},
 	"scripts": {

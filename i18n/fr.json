@@ -1,13 +1,8 @@
 {
 	"@metadata": {
-		"authors": [
-			"llaumgui"
-		]
+		"authors": ["llaumgui"]
 	},
-	"authflarum-connection-form-label": "La connection à ce wiki passe par vos identifiants forum. Vous devez donc d'abord vous inscrire sur le forum avant de pouvoir vous connecter.",
-	"authflarum-two-factor-token-label": "Jeton A2F valide, si activé sur le forum",
-	"authflarum-change-not-allowed": "Ces changements ne sont pas autorisés.",
-	"authflarum-autocreate-fail": "Echec lors de la création de compte à partir du forum.",
-	"authflarum-autocreate-no-enough": "Vous n'avez pas assez de message sur le forum pour vous connecter.",
-	"authflarum-autocreate-email-in-use": "Cette adresse e-mail est déjà associée à un compte du wiki."
+	"openidconnectflarum-desc": "Ajout de règles sur le nombre de message Flarum pour l'intégration d'OpenID Connect.",
+	"openidconnectflarum-forum-unavailable": "Nous n’avons pas pu vérifier votre nombre de messages sur le forum. Veuillez réessayer dans quelques instants.",
+	"openidconnectflarum-not-enough-posts": "Votre compte sur le forum n’a pas encore assez de messages pour créer un compte sur le wiki."
 }

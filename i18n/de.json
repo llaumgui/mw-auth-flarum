@@ -4,10 +4,7 @@
 			"llaumgui"
 		]
 	},
-	"authflarum-connection-form-label": "Die Verbindung zu diesem Wiki erfolgt über Ihre Foren-Zugangsdaten. Sie müssen sich daher zuerst im Forum registrieren, bevor Sie sich anmelden können.",
-	"authflarum-two-factor-token-label": "Gültiger Zwei-Faktor-Authentifizierungscode, falls im Forum aktiviert",
-	"authflarum-change-not-allowed": "Diese Änderungen sind nicht erlaubt.",
-	"authflarum-autocreate-fail": "Beim Erstellen eines Kontos über das Forum ist ein Fehler aufgetreten.",
-	"authflarum-autocreate-no-enough": "Sie haben nicht genügend Beiträge im Forum, um sich anzumelden.",
-	"authflarum-autocreate-email-in-use": "Diese E-Mail-Adresse ist bereits mit einem Wiki-Konto verknüpft."
+	"openidconnectflarum-desc": "Fügt Flarum-Regeln zur Anzahl der Beiträge für die OpenID-Connect-Integration hinzu.",
+	"openidconnectflarum-forum-unavailable": "Wir konnten die Anzahl Ihrer Beiträge im Forum nicht überprüfen. Bitte versuchen Sie es in wenigen Augenblicken erneut.",
+	"openidconnectflarum-not-enough-posts": "Ihr Forumskonto hat noch nicht genügend Beiträge, um ein Konto im Wiki zu erstellen."
 }

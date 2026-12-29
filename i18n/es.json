@@ -4,10 +4,7 @@
 			"llaumgui"
 		]
 	},
-	"authflarum-connection-form-label": "La conexión a este wiki utiliza las credenciales de su cuenta del foro. Por lo tanto, debe registrarse primero en el foro antes de iniciar sesión.",
-	"authflarum-two-factor-token-label": "Código válido de autenticación de dos factores, si está activado en el foro",
-	"authflarum-change-not-allowed": "Estos cambios no están permitidos.",
-	"authflarum-autocreate-fail": "No se pudo crear una cuenta desde el foro.",
-	"authflarum-autocreate-no-enough": "No tiene suficientes publicaciones en el foro para iniciar sesión.",
-	"authflarum-autocreate-email-in-use": "Esta dirección de correo electrónico ya está asociada a una cuenta del wiki."
+	"openidconnectflarum-desc": "Añade reglas basadas en el número de mensajes de Flarum para la integración de OpenID Connect.",
+	"openidconnectflarum-forum-unavailable": "No hemos podido verificar el número de mensajes en el foro. Inténtelo de nuevo dentro de unos momentos.",
+	"openidconnectflarum-not-enough-posts": "Su cuenta del foro aún no tiene suficientes mensajes para crear una cuenta en la wiki."
 }

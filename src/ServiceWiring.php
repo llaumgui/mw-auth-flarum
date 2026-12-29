@@ -1,25 +1,19 @@
 <?php
 
 /*
- * This file is part of the AuthFlarum package.
+ * This file is part of the OpenIDConnectFlarum package.
  *
- * Copyright (C) 2021 Guillaume Kulakowski <guillaume@kulakowski.fr>
+ * Copyright (C) 2021-2027 Guillaume Kulakowski <guillaume@kulakowski.fr>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
-use AuthFlarum\FlarumApiService;
 use MediaWiki\MediaWikiServices;
+use OpenIDConnectFlarum\FlarumApiService;
 
-/** @phpcs-require-sorted-array */
 return [
 	'FlarumApiService' => static function ( MediaWikiServices $services ): FlarumApiService {
-		$flarumApiUri = $services->getConfigFactory()
-			->makeConfig( 'AuthFlarum' )
-			->get( 'AuthFlarumUri' );
-		$guzzleClient = $services->getService( 'HttpRequestFactory' )->createGuzzleClient();
-
-		return new FlarumApiService( $flarumApiUri, $guzzleClient );
+		return new FlarumApiService();
 	}
 ];
