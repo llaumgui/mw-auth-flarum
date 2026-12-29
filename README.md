@@ -76,18 +76,18 @@ Set this to `0` to allow account creation without a minimum comment count.
 ```php
 wfLoadExtension( 'PluggableAuth' );
 wfLoadExtension( 'OpenIDConnect' );
-$wgGroupPermissions['*']['createaccount'] = false;
-$wgOpenIDConnect_MigrateUsersByUserName = true;
+$wgGroupPermissions['*']['createaccount'] = false; // Remove create account link.
+$wgOpenIDConnect_MigrateUsersByUserName = true; // Use Flarum's user to link account.
 $wgPluggableAuth_Config[] = [
-	'plugin' => 'OpenIDConnect',
-	'data' => [
-		'providerURL' => 'https://forum.example.org',
-		'clientID' => 'MySecretClientID',
-		'clientSecret' => 'MySecretClientSecret',
-		'scope' => 'openid profile email',
-		'preferred_username' => 'preferred_username',
-		'issuerValidator' =>  true,
-	],
+  'plugin' => 'OpenIDConnect',
+  'data' => [
+    'providerURL' => 'https://forum.example.org',
+    'clientID' => 'MySecretClientID',
+    'clientSecret' => 'MySecretClientSecret',
+    'scope' => 'openid profile email',
+    'preferred_username' => 'preferred_username',
+    'issuerValidator' =>  true,
+  ],
 ];
 
 wfLoadExtension( 'OpenIDConnectFlarum' );
