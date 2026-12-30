@@ -1,6 +1,6 @@
 # ChangeLog
 
-## 2.0.0
+## 2.0.0 - Dec 30, 2026
 
 - 💥 Breaking change: Switch to [OAuth Provider](https://docs.flarum.org/extensions/oauth-provider/). Only a hook to check the message count remains.
 
