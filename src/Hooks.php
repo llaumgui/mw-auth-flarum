@@ -86,7 +86,9 @@ final class Hooks {
 
 		// Get user info from Flarum API
 		wfDebugLog( 'OpenIDConnectFlarum', 'Get flarum user info for UID: ' . $uid );
-		$userInfo = ( new FlarumApiService() )->getUserInfo( $uid );
+		$userInfo = MediaWikiServices::getInstance()
+						->getService( 'FlarumApiService' )
+						->getUserInfo( $uid );
 		$postCount = $userInfo['commentCount'] ?? null;
 
 		// Test if user has enough posts

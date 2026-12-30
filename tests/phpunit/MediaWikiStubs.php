@@ -40,6 +40,14 @@ namespace MediaWiki {
 		public function getHttpRequestFactory(): object {
 			return $this->httpRequestFactory;
 		}
+
+		public function getService( string $name ): object {
+			if ( $name !== 'FlarumApiService' ) {
+				throw new \InvalidArgumentException( 'Unknown service: ' . $name );
+			}
+
+			return new \OpenIDConnectFlarum\FlarumApiService( $this );
+		}
 	}
 }
 

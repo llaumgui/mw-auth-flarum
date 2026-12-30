@@ -42,8 +42,7 @@ class FlarumApiService {
 	/**
 	 * FlarumApiService constructor.
 	 */
-	public function __construct() {
-		$services = MediaWikiServices::getInstance();
+	public function __construct( MediaWikiServices $services ) {
 		$config = $services->getMainConfig();
 
 		$this->flarumApiUri = rtrim( $config->get( 'OpenIDConnectFlarumUri' ), '/' );

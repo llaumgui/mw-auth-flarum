@@ -14,6 +14,6 @@ use OpenIDConnectFlarum\FlarumApiService;
 
 return [
 	'FlarumApiService' => static function ( MediaWikiServices $services ): FlarumApiService {
-		return new FlarumApiService();
+		return new FlarumApiService( $services );
 	}
 ];

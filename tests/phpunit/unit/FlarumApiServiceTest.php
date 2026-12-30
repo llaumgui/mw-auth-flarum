@@ -69,9 +69,10 @@ class FlarumApiServiceTest extends TestCase {
 				return $this->client;
 			}
 		};
-		MediaWikiServices::getInstance()->setDependencies( $config, new \stdClass(), $httpFactory );
+		$services = MediaWikiServices::getInstance();
+		$services->setDependencies( $config, new \stdClass(), $httpFactory );
 
-		return new FlarumApiService();
+		return new FlarumApiService( $services );
 	}
 
 	public function testGetUserInfoReturnsAttributesAndGroupIds(): void {
